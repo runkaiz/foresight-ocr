@@ -90,7 +90,10 @@ jobs:
           uv run twine check dist/foresight_ocr-*.whl dist/foresight_ocr-*.tar.gz
           uv run python scripts/verify_release_artifacts.py
       - name: Audit locked dependencies
-        run: uv run pip-audit
+        # CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9) only affects PIL.ImageMath integer
+        # divide/modulo, which foresight-ocr does not use. pillow 13.0.0 is the latest
+        # PyPI release; remove this flag once pillow>=13.1.0 ships with the fix.
+        run: uv run pip-audit --ignore-vuln CVE-2026-137940
 
   minimum-dependencies:
     name: Test minimum supported dependencies
